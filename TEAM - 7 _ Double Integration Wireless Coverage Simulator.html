@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Area-Based Coverage Estimation of Wireless Networks Using Double Integration | TEAM - 7</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — MINIMALIST ACADEMIC / ENGINEERING THEME
+       Default: High-contrast Light Mode | Optional: Sleek Dark Mode
+       ===================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-formula: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #3730a3;          /* Refined Indigo */
+      --accent-hover: #312e81;
+      --accent-soft: rgba(55, 48, 163, 0.08);
+      --accent-border: rgba(55, 48, 163, 0.22);
+      --teal: #0f766e;            /* Academic Teal */
+      --teal-soft: rgba(15, 118, 110, 0.08);
+      --teal-border: rgba(15, 118, 110, 0.24);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.08);
+      --danger-border: rgba(185, 28, 28, 0.25);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-math: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-formula: #0f172a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-hover: #a5b4fc;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+      --accent-border: rgba(129, 140, 248, 0.3);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.12);
+      --teal-border: rgba(45, 212, 191, 0.3);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --danger-border: rgba(248, 113, 113, 0.3);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* =====================================================================
+       HEADER & NAVIGATION
+       ===================================================================== */
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .brand-mark {
+      color: #0b1120;
+    }
+
+    .brand-title {
+      font-size: clamp(0.98rem, 1.8vw, 1.18rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.1rem;
+    }
+
+    .team-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      letter-spacing: 0.04em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 0.2rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 0.2rem;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 0.45rem 0.95rem;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.18s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    /* =====================================================================
+       MAIN CONTAINER & TABS
+       ===================================================================== */
+    .main-container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 2.25rem;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       TELEMETRY BAR
+       ===================================================================== */
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 1024px) {
+      .telemetry-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .telemetry-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .telemetry-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .telemetry-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .telemetry-value {
+      font-family: var(--font-mono);
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 0.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .telemetry-value.accent { color: var(--accent); }
+    .telemetry-value.teal { color: var(--teal); }
+
+    .telemetry-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+      font-family: var(--font-mono);
+    }
+
+    /* =====================================================================
+       SIMULATOR WORKSPACE
+       ===================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .panel-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Canvas Wrapper */
+    .canvas-stage {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 590px;
+      margin: 0 auto;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.45rem;
+      position: relative;
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+      border-radius: 6px;
+    }
+
+    /* Scientific Colorbar Legend */
+    .colorbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 0.85rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .colorbar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .colorbar-label {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .colorbar-gradient {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      /* Viridis scientific colormap */
+      background: linear-gradient(
+        90deg,
+        #440154 0%,
+        #3b528b 25%,
+        #21918c 50%,
+        #5ec962 75%,
+        #fde725 100%
+      );
+    }
+
+    /* Selected Node / Tower List */
+    .node-section {
+      margin-top: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .node-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.24rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .node-chip.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .node-chip button {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    /* =====================================================================
+       SIDEBAR CONTROLS
+       ===================================================================== */
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 0.48rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-danger {
+      border-color: var(--danger-border);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .control-group {
+      margin-bottom: 1rem;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .control-readout {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .control-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0.8rem 0.9rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Live Formula Evaluation Block */
+    .eval-box {
+      background: var(--bg-formula);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+      overflow-x: auto;
+    }
+
+    .eval-box .hl {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      margin-top: 0.85rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* =====================================================================
+       TAB 2: MATHEMATICAL MODEL
+       ===================================================================== */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .theory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .math-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .math-card.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .math-step {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 0.14rem 0.45rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.04em;
+    }
+
+    .math-card h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.45rem;
+    }
+
+    .math-card p {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .equation-display {
+      background: var(--bg-formula);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      margin: 0.85rem 0;
+      font-family: var(--font-math);
+      font-size: 1.15rem;
+      text-align: center;
+      color: var(--text-primary);
+      overflow-x: auto;
+    }
+
+    .equation-display .eq-caption {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Convergence Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 0.65rem 0.9rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* =====================================================================
+       FOOTER
+       ===================================================================== */
+    .app-footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 0.95rem 1.5rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .footer-team {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <circle cx="12" cy="20" r="1.4" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Area-Based Coverage Estimation of Wireless Networks Using Double Integration</h1>
+          <div class="brand-meta">
+            <span class="team-badge">TEAM - 7</span>
+            <span>Applied Engineering Mathematics • Spatial Coverage Analysis Tool</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <nav class="nav-tabs" role="tablist" aria-label="Primary Navigation">
+          <button class="tab-btn active" data-tab="simulator" role="tab" aria-selected="true">Coverage Simulator</button>
+          <button class="tab-btn" data-tab="model" role="tab" aria-selected="false">Mathematical Model</button>
+        </nav>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="main-container">
+
+    <!-- ============ TAB 1: COVERAGE SIMULATOR ============ -->
+    <section id="tab-simulator" class="tab-panel active">
+
+      <!-- Live Telemetry Bar -->
+      <div class="telemetry-bar">
+        <div class="telemetry-card">
+          <div class="telemetry-label">Total Coverage Area</div>
+          <div class="telemetry-value teal" id="telCoveredArea">0.0 m²</div>
+          <div class="telemetry-sub">Region Ω: 10,000 m²</div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-label">Coverage Percentage</div>
+          <div class="telemetry-value accent" id="telCoveragePct">0.00%</div>
+          <div class="telemetry-sub" id="telDeadArea">Dead zone: 10,000.0 m²</div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-label">Numerical Integral ∬ I dA</div>
+          <div class="telemetry-value" id="telNumerical">0.0 m²</div>
+          <div class="telemetry-sub" id="telAvgSignal">Mean S̄: 0.0%</div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-label">Analytical Exact (πR²)</div>
+          <div class="telemetry-value" id="telExact">0.0 m²</div>
+          <div class="telemetry-sub" id="telExactNote">Single interior node</div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-label">Approximation Error</div>
+          <div class="telemetry-value" id="telError">0.00%</div>
+          <div class="telemetry-sub" id="telAbsDiff">|Δ| = 0.0 m²</div>
+        </div>
+      </div>
+
+      <!-- Simulator Grid -->
+      <div class="workspace-grid">
+
+        <!-- Main Canvas Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Spatial Signal Field — Ω = [0, 100] × [0, 100] m²</h2>
+              <p class="panel-subtitle">Click to deploy tower • Drag node to reposition • Click node to select or remove</p>
+            </div>
+            <button id="clearBtn" class="btn btn-danger" type="button">Clear Nodes</button>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="simCanvas"></canvas>
+          </div>
+
+          <div class="colorbar-row">
+            <div class="colorbar-wrap">
+              <span class="colorbar-label">0% (Weak)</span>
+              <div class="colorbar-gradient" aria-hidden="true"></div>
+              <span class="colorbar-label">100% (Peak)</span>
+            </div>
+            <span class="colorbar-label" id="thresholdMarker">Threshold: 25%</span>
+          </div>
+
+          <div id="nodeList" class="node-section"></div>
+        </div>
+
+        <!-- Controls Sidebar -->
+        <aside class="panel">
+          <div class="section-label">Configuration Presets</div>
+          <div class="preset-row">
+            <button class="btn preset-btn" data-preset="single" type="button">Single Tower</button>
+            <button class="btn preset-btn" data-preset="dual" type="button">Dual Overlap</button>
+            <button class="btn preset-btn" data-preset="optimal" type="button">Optimal Grid</button>
+          </div>
+
+          <div class="section-label">Model Parameters</div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span>Grid Resolution (N × N)</span>
+              <span class="control-readout" id="gridReadout">N = 50 (Δx = 2.00 m)</span>
+            </div>
+            <input type="range" id="gridSlider" min="10" max="100" step="2" value="50" />
+            <div class="control-note">Number of 2D Riemann sum partitions per axis</div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span>Effective Coverage Radius (R)</span>
+              <span class="control-readout" id="radiusReadout">28 m</span>
+            </div>
+            <input type="range" id="radiusSlider" min="10" max="45" step="1" value="28" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span>Signal Decay Exponent (α)</span>
+              <span class="control-readout" id="decayReadout">1.4</span>
+            </div>
+            <input type="range" id="decaySlider" min="0.5" max="3.0" step="0.1" value="1.4" />
+            <div class="control-note">Controls radial attenuation steepness</div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <span>Coverage Threshold (S<sub>min</sub>)</span>
+              <span class="control-readout" id="thresholdReadout">25%</span>
+            </div>
+            <input type="range" id="thresholdSlider" min="5" max="60" step="1" value="25" />
+          </div>
+
+          <div class="section-label">Visualization Layers</div>
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <input type="checkbox" id="showGridCheck" checked />
+              <span>Show Riemann Grid Overlay (Δx × Δy)</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="showContourCheck" checked />
+              <span>Show Coverage Contour Lines (S = S<sub>min</sub>)</span>
+            </label>
+          </div>
+
+          <div class="section-label">Live Integral Evaluation</div>
+          <div class="eval-box" id="evalBox"></div>
+
+          <div class="progress-wrap">
+            <div class="control-head" style="margin-bottom:0.3rem; font-size:0.78rem;">
+              <span>Area Utilization</span>
+              <span class="control-readout" id="progressLabel">0.0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill" style="width:0%;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: MATHEMATICAL MODEL ============ -->
+    <section id="tab-model" class="tab-panel">
+      <div class="theory-grid">
+
+        <article class="math-card">
+          <span class="math-step">01 • DOMAIN &amp; INDICATOR</span>
+          <h2>Double Integration Formulation</h2>
+          <p>
+            Over the rectangular service region <strong>R = [0, 100] × [0, 100]</strong> (total area 10,000 m²),
+            a wireless coverage indicator function <strong>f(x, y)</strong> classifies every point according to
+            whether its received signal intensity <strong>S(x, y)</strong> satisfies the minimum threshold <strong>S<sub>min</sub></strong>.
+          </p>
+          <div class="equation-display">
+            A<sub>covered</sub> = ∬<sub>R</sub> f(x, y) dA = ∫<sub>0</sub><sup>100</sup> ∫<sub>0</sub><sup>100</sup> f(x, y) dx dy
+            <div class="eq-caption">where f(x, y) = 1 if S(x, y) ≥ S<sub>min</sub>, and 0 otherwise.</div>
+          </div>
+          <p>
+            The uncovered dead-zone area is given by <strong>A<sub>dead</sub> = A<sub>total</sub> − A<sub>covered</sub></strong>,
+            and the spatial coverage ratio is <strong>η = (A<sub>covered</sub> / A<sub>total</sub>) × 100%</strong>.
+          </p>
+        </article>
+
+        <article class="math-card">
+          <span class="math-step">02 • ANALYTICAL VERIFICATION</span>
+          <h2>Polar Coordinate Derivation (Single Tower)</h2>
+          <p>
+            For a single isotropic base station strictly contained within <strong>R</strong> with effective radius
+            <strong>R<sub>0</sub></strong>, transforming from Cartesian to polar coordinates yields an exact closed-form integral:
+          </p>
+          <div class="equation-display">
+            x = r cos θ, &nbsp; y = r sin θ, &nbsp; dA = r dr dθ
+          </div>
+          <div class="equation-display">
+            A = ∫<sub>0</sub><sup>2π</sup> ∫<sub>0</sub><sup>R<sub>0</sub></sup> r dr dθ = ∫<sub>0</sub><sup>2π</sup> [ r² / 2 ]<sub>0</sub><sup>R<sub>0</sub></sup> dθ = <strong>πR<sub>0</sub>²</strong>
+            <div class="eq-caption">Used directly in the simulator to benchmark numerical error.</div>
+          </div>
+        </article>
+
+        <article class="math-card">
+          <span class="math-step">03 • NUMERICAL DISCRETIZATION</span>
+          <h2>2D Riemann Sum Approximation</h2>
+          <p>
+            For arbitrary multi-tower layouts with irregular boundary intersections, the domain is partitioned into an
+            <strong>N × N</strong> uniform mesh of sub-rectangles of area <strong>ΔA = Δx · Δy</strong> evaluated at cell midpoints <strong>(x<sub>i</sub>, y<sub>j</sub>)</strong>:
+          </p>
+          <div class="equation-display">
+            ∬<sub>R</sub> f(x, y) dA ≈ ∑<sub>i=1</sub><sup>N</sup> ∑<sub>j=1</sub><sup>N</sup> f(x<sub>i</sub>, y<sub>j</sub>) Δx Δy
+            <div class="eq-caption">with step size Δx = Δy = 100 / N meters.</div>
+          </div>
+          <p>
+            Similarly, the mean signal intensity across the region is approximated by:
+            <strong>S̄ = (1 / A<sub>total</sub>) ∬<sub>R</sub> S(x, y) dA</strong>.
+          </p>
+        </article>
+
+        <article class="math-card">
+          <span class="math-step">04 • MULTI-NODE NETWORKS</span>
+          <h2>Superposition &amp; Inclusion–Exclusion</h2>
+          <p>
+            When multiple towers cover overlapping sub-regions <strong>C<sub>1</sub>, C<sub>2</sub>, …, C<sub>k</sub></strong>,
+            naive summation over-counts shared areas. Defining the composite field by superposition
+            <strong>S(x, y) = max<sub>k</sub> S<sub>k</sub>(x, y)</strong> enforces the inclusion–exclusion principle naturally:
+          </p>
+          <div class="equation-display">
+            A(C<sub>1</sub> ∪ C<sub>2</sub>) = ∬ f<sub>1</sub> dA + ∬ f<sub>2</sub> dA − ∬ (f<sub>1</sub> · f<sub>2</sub>) dA
+            <div class="eq-caption">Overlapping regions are counted strictly once in the integral.</div>
+          </div>
+        </article>
+
+        <article class="math-card span-2">
+          <span class="math-step">05 • ERROR CONVERGENCE ANALYSIS</span>
+          <h2>Mesh Refinement Study (Single Tower at Center, R = <span id="tableRadius">28</span> m)</h2>
+          <p>
+            Live computation comparing the 2D midpoint Riemann sum against the exact polar analytical value
+            <strong>πR² = <span id="tableExact">2463.01</span> m²</strong> as partition resolution <strong>N</strong> increases.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Resolution (N × N)</th>
+                  <th>Cell Size Δx = Δy</th>
+                  <th>Sub-regions (N²)</th>
+                  <th>Numerical Area (m²)</th>
+                  <th>Analytical Exact (m²)</th>
+                  <th>Relative Error (%)</th>
+                </tr>
+              </thead>
+              <tbody id="convergenceBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div>Area-Based Coverage Estimation of Wireless Networks Using Double Integration</div>
+      <div class="footer-team">TEAM - 7 | Nandita K, Ashwin S, Kaviyarasi S, Preethi S, Sabari P, Thiyash S</div>
+    </div>
+  </footer>
+
+  <!-- ================= APPLICATION SCRIPT ================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      const DOMAIN = 100;
+      const TOTAL_AREA = DOMAIN * DOMAIN;
+      const PAD = { top: 20, right: 20, bottom: 42, left: 46 };
+
+      const state = {
+        towers: [{ x: 50, y: 50 }],
+        selectedIndex: 0,
+        radius: 28,
+        gridN: 50,
+        decay: 1.4,
+        threshold: 25,
+        showGrid: true,
+        showContours: true,
+        draggingIndex: -1,
+        dragMoved: false
+      };
+
+      // DOM Elements
+      const canvas = document.getElementById("simCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const gridSlider = document.getElementById("gridSlider");
+      const radiusSlider = document.getElementById("radiusSlider");
+      const decaySlider = document.getElementById("decaySlider");
+      const thresholdSlider = document.getElementById("thresholdSlider");
+      const showGridCheck = document.getElementById("showGridCheck");
+      const showContourCheck = document.getElementById("showContourCheck");
+      const clearBtn = document.getElementById("clearBtn");
+
+      const gridReadout = document.getElementById("gridReadout");
+      const radiusReadout = document.getElementById("radiusReadout");
+      const decayReadout = document.getElementById("decayReadout");
+      const thresholdReadout = document.getElementById("thresholdReadout");
+      const thresholdMarker = document.getElementById("thresholdMarker");
+
+      const telCoveredArea = document.getElementById("telCoveredArea");
+      const telCoveragePct = document.getElementById("telCoveragePct");
+      const telDeadArea = document.getElementById("telDeadArea");
+      const telNumerical = document.getElementById("telNumerical");
+      const telAvgSignal = document.getElementById("telAvgSignal");
+      const telExact = document.getElementById("telExact");
+      const telExactNote = document.getElementById("telExactNote");
+      const telError = document.getElementById("telError");
+      const telAbsDiff = document.getElementById("telAbsDiff");
+
+      const evalBox = document.getElementById("evalBox");
+      const progressLabel = document.getElementById("progressLabel");
+      const progressFill = document.getElementById("progressFill");
+      const nodeList = document.getElementById("nodeList");
+
+      const tableRadius = document.getElementById("tableRadius");
+      const tableExact = document.getElementById("tableExact");
+      const convergenceBody = document.getElementById("convergenceBody");
+
+      let plot = { x: 0, y: 0, size: 100 };
+
+      // Theme toggle (Default: light)
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+      themeToggle.addEventListener("click", () => {
+        const html = document.documentElement;
+        const next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
+        html.setAttribute("data-theme", next);
+        themeIcon.textContent = next === "light" ? "🌙" : "☀️";
+        themeLabel.textContent = next === "light" ? "Dark" : "Light";
+        render();
+      });
+
+      // Navigation tabs (ONLY 2 tabs)
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          const target = btn.dataset.tab;
+          document.getElementById("tab-" + target).classList.add("active");
+          if (target === "simulator") {
+            resizeCanvas();
+          } else {
+            updateConvergenceTable();
+          }
+        });
+      });
+
+      // Presets
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = btn.dataset.preset;
+          if (p === "single") {
+            state.towers = [{ x: 50, y: 50 }];
+            state.radius = 28;
+            state.decay = 1.4;
+            state.threshold = 25;
+            state.selectedIndex = 0;
+          } else if (p === "dual") {
+            state.towers = [{ x: 38, y: 50 }, { x: 62, y: 50 }];
+            state.radius = 26;
+            state.decay = 1.4;
+            state.threshold = 25;
+            state.selectedIndex = 0;
+          } else if (p === "optimal") {
+            state.towers = [
+              { x: 25, y: 25 },
+              { x: 75, y: 25 },
+              { x: 25, y: 75 },
+              { x: 75, y: 75 }
+            ];
+            state.radius = 32;
+            state.decay = 1.3;
+            state.threshold = 22;
+            state.selectedIndex = 0;
+          }
+          syncControls();
+          render();
+          updateConvergenceTable();
+        });
+      });
+
+      function syncControls() {
+        gridSlider.value = state.gridN;
+        radiusSlider.value = state.radius;
+        decaySlider.value = state.decay;
+        thresholdSlider.value = state.threshold;
+
+        const dx = (DOMAIN / state.gridN).toFixed(2);
+        gridReadout.textContent = `N = ${state.gridN} (Δx = ${dx} m)`;
+        radiusReadout.textContent = `${state.radius} m`;
+        decayReadout.textContent = state.decay.toFixed(1);
+        thresholdReadout.textContent = `${state.threshold}%`;
+        thresholdMarker.textContent = `Threshold: ${state.threshold}%`;
+      }
+
+      gridSlider.addEventListener("input", () => {
+        state.gridN = parseInt(gridSlider.value, 10);
+        syncControls();
+        render();
+      });
+
+      radiusSlider.addEventListener("input", () => {
+        state.radius = parseFloat(radiusSlider.value);
+        syncControls();
+        render();
+        updateConvergenceTable();
+      });
+
+      decaySlider.addEventListener("input", () => {
+        state.decay = parseFloat(decaySlider.value);
+        syncControls();
+        render();
+      });
+
+      thresholdSlider.addEventListener("input", () => {
+        state.threshold = parseInt(thresholdSlider.value, 10);
+        syncControls();
+        render();
+      });
+
+      showGridCheck.addEventListener("change", () => {
+        state.showGrid = showGridCheck.checked;
+        render();
+      });
+
+      showContourCheck.addEventListener("change", () => {
+        state.showContours = showContourCheck.checked;
+        render();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        state.towers = [];
+        state.selectedIndex = -1;
+        render();
+      });
+
+      // Signal model: calibrated so S(R) = threshold exactly for analytical verification
+      function signalAt(x, y) {
+        if (state.towers.length === 0) return 0;
+        let maxS = 0;
+        const R = state.radius;
+        const alpha = state.decay;
+        const tNorm = state.threshold / 100;
+
+        for (let i = 0; i < state.towers.length; i++) {
+          const t = state.towers[i];
+          const d = Math.hypot(x - t.x, y - t.y);
+          const s = 100 * Math.pow(tNorm, Math.pow(d / R, alpha));
+          if (s > maxS) maxS = s;
+        }
+        return Math.min(100, Math.max(0, maxS));
+      }
+
+      // Viridis scientific colormap stops
+      const VIRIDIS = [
+        [68, 1, 84],     // 0.00
+        [59, 82, 139],   // 0.25
+        [33, 145, 140],  // 0.50
+        [94, 201, 98],   // 0.75
+        [253, 231, 37]   // 1.00
+      ];
+
+      function viridisColor(pct) {
+        const t = Math.max(0, Math.min(1, pct / 100));
+        const scaled = t * (VIRIDIS.length - 1);
+        const i = Math.min(VIRIDIS.length - 2, Math.floor(scaled));
+        const f = scaled - i;
+        const c0 = VIRIDIS[i];
+        const c1 = VIRIDIS[i + 1];
+        const r = Math.round(c0[0] + f * (c1[0] - c0[0]));
+        const g = Math.round(c0[1] + f * (c1[1] - c0[1]));
+        const b = Math.round(c0[2] + f * (c1[2] - c0[2]));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      // Responsive Canvas
+      function resizeCanvas() {
+        const stage = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(260, stage.width - 14);
+        const h = Math.max(260, stage.height - 14);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const availW = w - PAD.left - PAD.right;
+        const availH = h - PAD.top - PAD.bottom;
+        const size = Math.max(120, Math.min(availW, availH));
+        plot = {
+          x: PAD.left + (availW - size) / 2,
+          y: PAD.top + (availH - size) / 2,
+          size
+        };
+        render();
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+
+      function toCanvas(dx, dy) {
+        return {
+          cx: plot.x + (dx / DOMAIN) * plot.size,
+          cy: plot.y + ((DOMAIN - dy) / DOMAIN) * plot.size
+        };
+      }
+
+      function toDomain(cx, cy) {
+        return {
+          dx: ((cx - plot.x) / plot.size) * DOMAIN,
+          dy: DOMAIN - ((cy - plot.y) / plot.size) * DOMAIN
+        };
+      }
+
+      function findNode(dx, dy) {
+        for (let i = state.towers.length - 1; i >= 0; i--) {
+          if (Math.hypot(dx - state.towers[i].x, dy - state.towers[i].y) <= 4.5) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      // Pointer Events: Add, Drag, Select
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.button === 2) return;
+        const rect = canvas.getBoundingClientRect();
+        const { dx, dy } = toDomain(e.clientX - rect.left, e.clientY - rect.top);
+        if (dx < 0 || dx > DOMAIN || dy < 0 || dy > DOMAIN) return;
+
+        const idx = findNode(dx, dy);
+        if (idx !== -1) {
+          state.selectedIndex = idx;
+          state.draggingIndex = idx;
+          state.dragMoved = false;
+          canvas.setPointerCapture(e.pointerId);
+          render();
+        } else {
+          state.towers.push({ x: Math.round(dx * 10) / 10, y: Math.round(dy * 10) / 10 });
+          state.selectedIndex = state.towers.length - 1;
+          render();
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (state.draggingIndex === -1) return;
+        const rect = canvas.getBoundingClientRect();
+        const { dx, dy } = toDomain(e.clientX - rect.left, e.clientY - rect.top);
+        state.towers[state.draggingIndex] = {
+          x: Math.max(0, Math.min(DOMAIN, Math.round(dx * 10) / 10)),
+          y: Math.max(0, Math.min(DOMAIN, Math.round(dy * 10) / 10))
+        };
+        state.dragMoved = true;
+        render();
+      });
+
+      canvas.addEventListener("pointerup", (e) => {
+        if (state.draggingIndex !== -1) {
+          canvas.releasePointerCapture(e.pointerId);
+          state.draggingIndex = -1;
+        }
+      });
+
+      canvas.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const { dx, dy } = toDomain(e.clientX - rect.left, e.clientY - rect.top);
+        const idx = findNode(dx, dy);
+        if (idx !== -1) {
+          state.towers.splice(idx, 1);
+          state.selectedIndex = state.towers.length > 0 ? 0 : -1;
+          render();
+        }
+      });
+
+      // Render Tower Node Chips
+      function renderNodeChips() {
+        if (state.towers.length === 0) {
+          nodeList.innerHTML = `<span class="panel-subtitle">No active nodes. Click inside the 100m × 100m domain to deploy a wireless tower.</span>`;
+          return;
+        }
+        nodeList.innerHTML = state.towers
+          .map(
+            (t, i) => `
+          <span class="node-chip ${i === state.selectedIndex ? "selected" : ""}" data-select="${i}">
+            N${i + 1} (${t.x.toFixed(1)}, ${t.y.toFixed(1)})
+            <button type="button" data-del="${i}" title="Remove node">×</button>
+          </span>`
+          )
+          .join("");
+
+        nodeList.querySelectorAll(".node-chip").forEach((chip) => {
+          chip.addEventListener("click", (e) => {
+            if (e.target.hasAttribute("data-del")) return;
+            state.selectedIndex = parseInt(chip.dataset.select, 10);
+            render();
+          });
+        });
+
+        nodeList.querySelectorAll("button[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.del, 10);
+            state.towers.splice(idx, 1);
+            if (state.selectedIndex >= state.towers.length) {
+              state.selectedIndex = state.towers.length - 1;
+            }
+            render();
+          });
+        });
+      }
+
+      // Main Render + Numerical Double Integral
+      function render() {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+        ctx.clearRect(0, 0, w, h);
+
+        const N = state.gridN;
+        const step = DOMAIN / N;
+        const cellPx = plot.size / N;
+        const dA = step * step;
+
+        let coveredCells = 0;
+        let signalSum = 0;
+
+        // 1. Heatmap via 2D Midpoint Riemann Sum
+        for (let i = 0; i < N; i++) {
+          const xMid = (i + 0.5) * step;
+          for (let j = 0; j < N; j++) {
+            const yMid = (j + 0.5) * step;
+            const s = signalAt(xMid, yMid);
+            signalSum += s;
+            if (s >= state.threshold) coveredCells++;
+
+            const cx = plot.x + i * cellPx;
+            const cy = plot.y + (N - 1 - j) * cellPx;
+            ctx.fillStyle = viridisColor(s);
+            ctx.fillRect(cx, cy, cellPx + 0.35, cellPx + 0.35);
+          }
+        }
+
+        // 2. Optional Riemann Grid Overlay
+        if (state.showGrid && N <= 100) {
+          ctx.strokeStyle = N <= 40 ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.12)";
+          ctx.lineWidth = N <= 30 ? 0.85 : 0.45;
+          ctx.beginPath();
+          for (let k = 0; k <= N; k++) {
+            const gx = plot.x + k * cellPx;
+            const gy = plot.y + k * cellPx;
+            ctx.moveTo(gx, plot.y);
+            ctx.lineTo(gx, plot.y + plot.size);
+            ctx.moveTo(plot.x, gy);
+            ctx.lineTo(plot.x + plot.size, gy);
+          }
+          ctx.stroke();
+        }
+
+        // 3. Optional Contour Lines (S = S_min boundary & inner 75% ring)
+        if (state.showContours) {
+          const rPx = (state.radius / DOMAIN) * plot.size;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(plot.x, plot.y, plot.size, plot.size);
+          ctx.clip();
+
+          state.towers.forEach((t) => {
+            const { cx, cy } = toCanvas(t.x, t.y);
+            ctx.beginPath();
+            ctx.setLineDash([6, 4]);
+            ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.setLineDash([2, 3]);
+            ctx.arc(cx, cy, rPx * 0.5, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // 4. Domain Frame
+        ctx.strokeStyle = isDark ? "#94a3b8" : "#334155";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(plot.x, plot.y, plot.size, plot.size);
+
+        // 5. Tower Node Markers
+        state.towers.forEach((t, idx) => {
+          const { cx, cy } = toCanvas(t.x, t.y);
+          const isSel = idx === state.selectedIndex;
+
+          if (isSel) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = isSel ? 2.8 : 2;
+          ctx.strokeStyle = isSel ? "#3730a3" : "#0f172a";
+          ctx.stroke();
+
+          ctx.font = "700 9.5px ui-monospace, monospace";
+          ctx.fillStyle = "#0f172a";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(idx + 1), cx, cy + 0.5);
+        });
+
+        // 6. Axes Labels
+        ctx.fillStyle = isDark ? "#cbd5e1" : "#334155";
+        ctx.font = "600 11px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let v = 0; v <= 100; v += 20) {
+          const { cx } = toCanvas(v, 0);
+          ctx.fillText(`${v}`, cx, plot.y + plot.size + 7);
+        }
+        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.fillText("x-coordinate (meters)", plot.x + plot.size / 2, plot.y + plot.size + 25);
+
+        ctx.font = "600 11px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let v = 0; v <= 100; v += 20) {
+          const { cy } = toCanvas(0, v);
+          ctx.fillText(`${v}`, plot.x - 8, cy);
+        }
+
+        ctx.save();
+        ctx.translate(14, plot.y + plot.size / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("y-coordinate (meters)", 0, 0);
+        ctx.restore();
+
+        // 7. Telemetry Update
+        const coveredArea = coveredCells * dA;
+        const deadArea = TOTAL_AREA - coveredArea;
+        const coveragePct = (coveredArea / TOTAL_AREA) * 100;
+        const avgSignal = signalSum / (N * N);
+
+        telCoveredArea.textContent = `${coveredArea.toFixed(1)} m²`;
+        telCoveragePct.textContent = `${coveragePct.toFixed(2)}%`;
+        telDeadArea.textContent = `Dead zone: ${deadArea.toFixed(1)} m²`;
+        telNumerical.textContent = `${coveredArea.toFixed(1)} m²`;
+        telAvgSignal.textContent = `Mean S̄: ${avgSignal.toFixed(1)}%`;
+
+        progressLabel.textContent = `${coveragePct.toFixed(1)}%`;
+        progressFill.style.width = `${Math.min(100, Math.max(0, coveragePct))}%`;
+
+        let interiorSingle = false;
+        if (state.towers.length === 1) {
+          const t = state.towers[0];
+          const R = state.radius;
+          if (t.x - R >= 0 && t.x + R <= DOMAIN && t.y - R >= 0 && t.y + R <= DOMAIN) {
+            interiorSingle = true;
+          }
+        }
+
+        if (interiorSingle) {
+          const exact = Math.PI * state.radius * state.radius;
+          const diff = Math.abs(coveredArea - exact);
+          const pctErr = (diff / exact) * 100;
+          telExact.textContent = `${exact.toFixed(1)} m²`;
+          telExactNote.textContent = `π × ${state.radius}²`;
+          telError.textContent = `${pctErr.toFixed(2)}%`;
+          telAbsDiff.textContent = `|Δ| = ${diff.toFixed(1)} m²`;
+        } else {
+          telExact.textContent = "N/A";
+          telExactNote.textContent = state.towers.length === 1 ? "Boundary clipped" : `${state.towers.length} active nodes`;
+          telError.textContent = "—";
+          telAbsDiff.textContent = "Multi-node / clipped";
+        }
+
+        // 8. Live Formula Readout
+        evalBox.innerHTML =
+          `∬<sub>R</sub> f(x, y) dA ≈ <span class="hl">∑<sub>i=1</sub><sup>${N}</sup> ∑<sub>j=1</sub><sup>${N}</sup> f(x<sub>i</sub>, y<sub>j</sub>) · Δx · Δy</span><br/>` +
+          `= (${coveredCells} active cells) × (${step.toFixed(2)} m × ${step.toFixed(2)} m)<br/>` +
+          `= <span class="hl">${coveredArea.toFixed(1)} m²</span> (${coveragePct.toFixed(2)}% coverage)`;
+
+        renderNodeChips();
+      }
+
+      // Live Mesh Convergence Table for Tab 2
+      function updateConvergenceTable() {
+        const R = state.radius;
+        const exact = Math.PI * R * R;
+        tableRadius.textContent = String(R);
+        tableExact.textContent = exact.toFixed(2);
+
+        const resolutions = [10, 20, 40, 50, 80, 100];
+        const rows = resolutions.map((N) => {
+          const step = DOMAIN / N;
+          const dA = step * step;
+          let count = 0;
+          for (let i = 0; i < N; i++) {
+            const xm = (i + 0.5) * step;
+            for (let j = 0; j < N; j++) {
+              const ym = (j + 0.5) * step;
+              if (Math.hypot(xm - 50, ym - 50) <= R) count++;
+            }
+          }
+          const numArea = count * dA;
+          const errPct = (Math.abs(numArea - exact) / exact) * 100;
+          return `
+            <tr>
+              <td>${N} × ${N}</td>
+              <td>${step.toFixed(2)} m</td>
+              <td>${(N * N).toLocaleString()}</td>
+              <td>${numArea.toFixed(2)}</td>
+              <td>${exact.toFixed(2)}</td>
+              <td>${errPct.toFixed(3)}%</td>
+            </tr>`;
+        });
+        convergenceBody.innerHTML = rows.join("");
+      }
+
+      // Initialize
+      syncControls();
+      resizeCanvas();
+      updateConvergenceTable();
+    })();
+  </script>
+</body>
+</html>
